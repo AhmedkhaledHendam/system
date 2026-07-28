@@ -1,0 +1,214 @@
+hello Dr. Ahmed Khaled: <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>نظام إدارة الأدوية والأصناف الذكي</title>
+    <!-- خط Cairo العربي الفخم -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- مكتبة Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/rtl.min.css">
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .main-title {
+            font-weight: 900;
+            color: #1e3c72;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+        .custom-card {
+            background: #ffffff;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 6px;
+        }
+        .form-control {
+            border-radius: 10px;
+            padding: 11px 15px;
+            border: 1px solid #dfe6e9;
+            background-color: #fafbfc;
+            font-family: 'Cairo', sans-serif;
+        }
+        .form-control:focus {
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.15);
+            border-color: #1e3c72;
+            background-color: #fff;
+        }
+        /* زرار الحفظ الكبير والبارز */
+        .btn-custom-save {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.15rem;
+            padding: 12px 20px;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+        }
+        .btn-custom-save:hover {
+            opacity: 0.95;
+            color: white;
+            transform: translateY(-2px);
+        }
+        .table-container {
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .table thead th {
+            background-color: #1e3c72 !important;
+            color: white;
+            font-weight: 700;
+            border: none;
+            padding: 15px;
+        }
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+        .badge-price {
+            background-color: #e8f8f5;
+            color: #11998e;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container mt-5 mb-5">
+        <!-- العنوان الرئيسي وزر تسجيل الدخول/الخروج للأدمن -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="main-title mb-0">🏥 نظام إدارة الأصناف والأسعار المتطور</h2>
+            <div>
+                {% if is_admin %}
+                    <span class="text-success fw-bold ms-2">🟢 مسجل كأدمن</span>
+                    <a href="/logout" class="btn btn-outline-danger btn-sm" style="border-radius: 8px; font-weight: 600;">تسجيل خروج</a>
+                {% else %}
+                    <a href="/login" class="btn btn-outline-primary btn-sm" style="border-radius: 8px; font-weight: 600;">🔐 دخول الأدمن</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- نموذج إدخال البيانات (يظهر للأدمن فقط) -->
+        {% if is_admin %}
+        <div class="custom-card p-4 mb-4">
+            <h5 class="mb-3 text-secondary fw-bold">➕ إضافة صنف جديد</h5>
+            <form action="/" method="POST">
+                <div class="row g-3">
+                    <div class="col-md-3">
+  <label class="form-label">اسم الصنف</label>
+                        <input type="text" name="name" class="form-control" required autofocus placeholder="مثال: بانادول">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">المادة الفعالة</label>
+                        <input type="text" name="ingredient" class="form-control" required placeholder="مثال: Paracetamol">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">السعر</label>
+                        <input type="number" step="0.01" name="price" class="form-control" required placeholder="0.00">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">الاستخدام</label>
+                        <input type="text" name="usage" class="form-control" required placeholder="مثال: مسكن للألم وخفض الحرارة">
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-custom-save">💾 حفظ وإضافة الصنف الجديد</button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+ 
+        <!-- شريط البحث السريع والترتيب -->
+        <div class="custom-card p-4 mb-4">
+            <div class="row align-items-center g-3">
+                <!-- شريط البحث -->
+                <div class="col-md-7">
+                    <form method="GET" class="d-flex gap-2">
+                        <input type="text" name="search" class="form-control" placeholder="ابحث باسم صنف، مادة، أو استخدام..." value="{{ search_query }}">
+                        <button type="submit" class="btn btn-primary px-4" style="border-radius: 10px; background-color: #1e3c72; border:none; font-weight:600; white-space: nowrap;">بحث</button>
+                        {% if search_query %}
+                            <a href="/" class="btn btn-outline-secondary px-3" style="border-radius: 10px; font-weight:600; display: flex; align-items: center;">إلغاء</a>
+                        {% endif %}
+                    </form>
+                </div>
+                
+                <!-- قائمة الترتيب المنسدلة (Dropdown) -->
+                <div class="col-md-5 text-md-end">
+                    <div class="dropdown d-inline-block">
+                        <button class="btn btn-outline-dark dropdown-toggle px-4 py-2" type="button" id="sortingDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 10px; font-weight: 600;">
+                            🔄 ترتيب الجدول
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end text-end shadow border-0" aria-labelledby="sortingDropdown" style="border-radius: 12px; padding: 8px;">
+                            <li><a class="dropdown-item py-2 rounded" href="/">الافتراضي</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="/?sort=name">ترتيب حسب الاسم</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="/?sort=usage">ترتيب حسب الاستخدام</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="/?sort=price_asc">الأرخص أولاً</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="/?sort=price_desc">الأغلى أولاً</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- جدول عرض البيانات -->
+        <div class="custom-card p-3 table-container">
+            <div class="table-responsive">
+                <table class="table table-hover text-center align-middle mb-0">
+                    <thead>
+                        <tr>
+  <th>اسم الصنف</th>
+                            <th>المادة الفعالة</th>
+                            <th>السعر</th>
+                            <th>الاستخدام</th>
+                            {% if is_admin %}
+                            <th>إجراءات</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in data %}
+                        <tr>
+                            <td class="fw-bold text-dark" style="font-size: 1.05rem;">{{ row.Item_Name }}</td>
+                            <td class="text-secondary">{{ row.Active_Ingredient }}</td>
+                            <td><span class="badge-price">{{ row.Price }} ج.م</span></td>
+                            <td class="text-muted">{{ row.Usage }}</td>
+                            
+                            <!-- زر الحذف يظهر للأدمن فقط جوه الصف وبشكل سليم -->
+                            {% if is_admin %}
+                            <td>
+                                <form action="{{ url_for('delete_item', index=loop.index0) }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn-danger btn-sm px-3 py-1" style="border-radius: 8px; font-weight:600;" onclick="return confirm('هل أنت متأكد من حذف هذا الصنف نهائياً؟')">حذف</button>
+                                </form>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="{% if is_admin %}5{% else %}4{% endif %}" class="text-muted py-5" style="font-size: 1.1rem;">📭 لا توجد هذا الصنف مضافة حتى الآن.. ابدأ بإضافةالصنف!</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- مكتبة Bootstrap JS المخصصة للـ Dropdowns -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
